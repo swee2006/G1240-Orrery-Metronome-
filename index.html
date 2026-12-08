@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080D1A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>G1240 – ORRERY METRONOME</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/orrery-emblem.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" aria-label="G1240 Orrery Metronome Game Canvas"></canvas>
+
+    <!-- GAMEPLAY HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-panel hud-left">
+          <div class="hud-level-row">
+            <span id="hud-level-badge" class="badge-brass">LVL 1</span>
+            <span id="hud-level-name" class="hud-title">THE SILENT OBSERVATORY</span>
+          </div>
+          <div class="hud-stats-row">
+            <div id="hud-health" class="health-orbs" title="Celestial Integrity"></div>
+            <div class="collectible-pill" title="Astral Relics">
+              <span class="glyph-star">✦</span>
+              <span id="hud-collectibles">0 / 3</span>
+            </div>
+            <div class="timer-pill" id="hud-timer">00:00</div>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-center">
+          <div class="sync-header">
+            <span>SYNCHRONIZATION</span>
+            <span id="hud-sync-pct">0%</span>
+          </div>
+          <div class="sync-bar-track">
+            <div id="hud-sync-fill" class="sync-bar-fill"></div>
+          </div>
+          <div id="hud-objective" class="hud-objective">Awaken the observatory relay</div>
+          <div class="hud-alerts">
+            <div id="hud-retrograde-warn" class="alert-pill alert-retrograde hidden">⟲ RETROGRADE ACTIVE</div>
+            <div id="hud-conflict-warn" class="alert-pill alert-conflict hidden">⚠ CHARGE CONFLICT</div>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-right">
+          <div class="hud-right-top">
+            <div class="arm-indicator" id="hud-active-arm" title="Active Epicycle Arm (Q to switch)">
+              <span class="arm-label">ARM</span>
+              <span id="hud-arm-value">NONE</span>
+            </div>
+            <button id="btn-hud-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (ESC)">❚❚</button>
+          </div>
+          <div class="hud-meters-row">
+            <div class="cadence-meter-wrap" title="Platform Cadence Meter">
+              <span class="meter-lbl">CADENCE</span>
+              <div class="cadence-track">
+                <div class="cadence-safe-zone" id="hud-cadence-safe"></div>
+                <div class="cadence-needle" id="hud-cadence-needle"></div>
+              </div>
+            </div>
+            <div id="hud-node-charges" class="node-charges-row" title="Active Node Charges"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud-prompt" class="hud-prompt hidden"></div>
+      <div id="hud-toast" class="hud-toast hidden"></div>
+    </div>
+
+    <!-- MOBILE TOUCH CONTROLS -->
+    <div id="touch-controls" class="touch-controls hidden" aria-hidden="true">
+      <div id="joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="touch-actions">
+        <div class="touch-row-secondary">
+          <button id="touch-reset" class="touch-btn touch-btn-sm" type="button" aria-label="Reset Mechanism">
+            <span>↺</span><small>RESET</small>
+          </button>
+          <button id="touch-switch" class="touch-btn touch-btn-sm" type="button" aria-label="Switch Epicycle Arm">
+            <span>◎</span><small>ARM</small>
+          </button>
+        </div>
+        <div class="touch-row-primary">
+          <button id="touch-interact" class="touch-btn touch-btn-med" type="button" aria-label="Interact">
+            <span>⚙</span><small>SYNC</small>
+          </button>
+          <button id="touch-jump" class="touch-btn touch-btn-lg" type="button" aria-label="Jump">
+            <span>▲</span><small>JUMP</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="screen-main-menu" class="overlay-screen">
+      <div class="steampunk-card menu-card">
+        <div class="brass-corner tl"></div><div class="brass-corner tr"></div>
+        <div class="brass-corner bl"></div><div class="brass-corner br"></div>
+        <div class="menu-emblem">
+          <div class="emblem-ring outer"></div>
+          <div class="emblem-ring inner"></div>
+          <div class="emblem-core">G1240</div>
+        </div>
+        <h1 class="game-title">ORRERY METRONOME</h1>
+        <p class="game-subtitle">Restore the Grand Celestial Clock before the observatory falls out of rhythm</p>
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn-brass btn-primary" type="button">PLAY NEW JOURNEY</button>
+          <button id="btn-continue" class="btn-brass" type="button">CONTINUE</button>
+          <button id="btn-level-select" class="btn-brass" type="button">LEVEL SELECTION</button>
+          <div class="menu-row-2">
+            <button id="btn-how-to-play" class="btn-brass btn-secondary" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn-brass btn-secondary" type="button">SETTINGS</button>
+          </div>
+          <button id="btn-achievements" class="btn-brass btn-secondary" type="button">ACHIEVEMENTS (<span id="menu-ach-count">0/8</span>)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <div id="screen-levels" class="overlay-screen hidden">
+      <div class="steampunk-card wide-card">
+        <div class="card-header">
+          <h2>OBSERVATORY SECTORS</h2>
+          <button id="btn-levels-back" class="btn-brass btn-sm" type="button">BACK</button>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div id="screen-howto" class="overlay-screen hidden">
+      <div class="steampunk-card wide-card scrollable-card">
+        <div class="card-header">
+          <h2>CHRONOMETRIST MANUAL</h2>
+          <button id="btn-howto-back" class="btn-brass btn-sm" type="button">BACK</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-block">
+            <h3>1. Epicycle-Arm Metronome</h3>
+            <p>Each sector contains rotating brass epicycle arms carrying charged nodes along mechanical rails. Press <strong>Q</strong> (or <strong>ARM</strong>) to select an active arm, and press <strong>E</strong> (or <strong>SYNC</strong>) away from switches to phase-shift the arm and align nodes with golden Sync Sockets.</p>
+          </div>
+          <div class="howto-block">
+            <h3>2. Node Charges &amp; Shared Rails</h3>
+            <p><span class="tag-solar">☉ Solar</span> <span class="tag-lunar">☽ Lunar</span> <span class="tag-stellar">✦ Stellar</span> <span class="tag-void">◈ Void</span></p>
+            <p><strong>CRITICAL RULE:</strong> Two <em>identically charged</em> nodes must never touch the same rail simultaneously! Different charges may share harmonic rails to unlock relays.</p>
+          </div>
+          <div class="howto-block">
+            <h3>3. Retrograde Planetary Arms</h3>
+            <p>Watch for the <strong>⟲ RETROGRADE</strong> indicator. Retrograde arms smoothly decelerate and reverse rotation, reversing connected shuttle platforms and node trajectories.</p>
+          </div>
+          <div class="howto-block">
+            <h3>4. Platform Cadence</h3>
+            <p>Floating platforms pulse to independent beat cycles. Watch the <strong>Cadence Meter</strong> and platform rings for the safe landing window before platforms phase out.</p>
+          </div>
+          <div class="howto-block full-span">
+            <h3>Controls</h3>
+            <p><strong>Desktop:</strong> <code>A/D</code> or <code>←/→</code> Move · <code>Space</code> Variable Jump · <code>E</code> Interact / Phase-Shift Arm · <code>Q</code> Switch Active Arm · <code>R</code> Reset Mechanism · <code>ESC</code> Pause</p>
+            <p><strong>Mobile / Touch:</strong> Left Virtual Joystick · Right <code>JUMP</code>, <code>SYNC</code>, <code>ARM</code>, and <code>RESET</code> buttons.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="screen-settings" class="overlay-screen hidden">
+      <div class="steampunk-card modal-card">
+        <div class="card-header">
+          <h2>OBSERVATORY SETTINGS</h2>
+          <button id="btn-settings-back" class="btn-brass btn-sm" type="button">DONE</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Celestial Music</span>
+            <button id="toggle-music" class="toggle-btn on" type="button">ON</button>
+          </label>
+          <label class="setting-row">
+            <span>Clockwork &amp; Metronome SFX</span>
+            <button id="toggle-sfx" class="toggle-btn on" type="button">ON</button>
+          </label>
+          <label class="setting-row">
+            <span>Screen Shake &amp; Impulse</span>
+            <button id="toggle-shake" class="toggle-btn on" type="button">ON</button>
+          </label>
+          <label class="setting-row">
+            <span>Touch Controls</span>
+            <button id="toggle-touch" class="toggle-btn" type="button">AUTO</button>
+          </label>
+          <div class="setting-row danger-row">
+            <span>Reset All Saved Progress</span>
+            <button id="btn-reset-save" class="btn-brass btn-danger btn-sm" type="button">RESET DATA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div id="screen-achievements" class="overlay-screen hidden">
+      <div class="steampunk-card wide-card scrollable-card">
+        <div class="card-header">
+          <h2>CELESTIAL ACHIEVEMENTS</h2>
+          <button id="btn-ach-back" class="btn-brass btn-sm" type="button">BACK</button>
+        </div>
+        <div id="achievements-list" class="achievements-grid"></div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="screen-pause" class="overlay-screen hidden">
+      <div class="steampunk-card modal-card">
+        <h2 class="modal-title">OBSERVATORY PAUSED</h2>
+        <p id="pause-level-subtitle" class="modal-subtitle"></p>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn-brass btn-primary" type="button">RESUME</button>
+          <button id="btn-pause-checkpoint" class="btn-brass" type="button">RESTART CHECKPOINT</button>
+          <button id="btn-pause-restart" class="btn-brass" type="button">RESTART LEVEL</button>
+          <button id="btn-pause-settings" class="btn-brass btn-secondary" type="button">SETTINGS</button>
+          <button id="btn-pause-menu" class="btn-brass btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE -->
+    <div id="screen-complete" class="overlay-screen hidden">
+      <div class="steampunk-card modal-card">
+        <div class="complete-crest">⚙</div>
+        <h2 id="complete-title" class="modal-title">SECTOR SYNCHRONIZED</h2>
+        <p id="complete-subtitle" class="modal-subtitle"></p>
+        <div class="results-grid">
+          <div class="result-cell"><span>TIME</span><strong id="res-time">00:00</strong></div>
+          <div class="result-cell"><span>SYNC ACCURACY</span><strong id="res-accuracy">100%</strong></div>
+          <div class="result-cell"><span>RELICS</span><strong id="res-relics">0 / 3</strong></div>
+          <div class="result-cell"><span>PENALTIES</span><strong id="res-penalties">0</strong></div>
+        </div>
+        <div id="res-achievement-box" class="achievement-unlock-box hidden"></div>
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="btn-brass btn-primary" type="button">NEXT SECTOR</button>
+          <button id="btn-replay-level" class="btn-brass" type="button">REPLAY SECTOR</button>
+          <button id="btn-complete-menu" class="btn-brass btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="screen-gameover" class="overlay-screen hidden">
+      <div class="steampunk-card modal-card">
+        <h2 class="modal-title danger-title">DESYNCHRONIZED</h2>
+        <p id="gameover-reason" class="modal-subtitle">Celestial integrity collapsed.</p>
+        <div class="menu-buttons">
+          <button id="btn-go-checkpoint" class="btn-brass btn-primary" type="button">RESTART CHECKPOINT</button>
+          <button id="btn-go-retry" class="btn-brass" type="button">RETRY LEVEL</button>
+          <button id="btn-go-menu" class="btn-brass btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
