@@ -12,3 +12,20 @@
 </head>
 <body>
   <div id="game-container">
+    <canvas id="game-canvas" aria-label="G1240 Orrery Metronome Game Canvas"></canvas>
+
+    <!-- GAMEPLAY HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-panel hud-left">
+          <div class="hud-level-row">
+            <span id="hud-level-badge" class="badge-brass">LVL 1</span>
+            <span id="hud-level-name" class="hud-title">THE SILENT OBSERVATORY</span>
+          </div>
+          <div class="hud-stats-row">
+            <div id="hud-health" class="health-orbs" title="Celestial Integrity"></div>
+            <div class="collectible-pill" title="Astral Relics">
+              <span class="glyph-star">✦</span>
+              <span id="hud-collectibles">0 / 3</span>
+            </div>
+            <div class="timer-pill" id="hud-timer">00:00</div>
