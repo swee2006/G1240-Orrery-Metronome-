@@ -43,3 +43,25 @@
           <div id="hud-objective" class="hud-objective">Awaken the observatory relay</div>
           <div class="hud-alerts">
             <div id="hud-retrograde-warn" class="alert-pill alert-retrograde hidden">⟲ RETROGRADE ACTIVE</div>
+            <div id="hud-conflict-warn" class="alert-pill alert-conflict hidden">⚠ CHARGE CONFLICT</div>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-right">
+          <div class="hud-right-top">
+            <div class="arm-indicator" id="hud-active-arm" title="Active Epicycle Arm (Q to switch)">
+              <span class="arm-label">ARM</span>
+              <span id="hud-arm-value">NONE</span>
+            </div>
+            <button id="btn-hud-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (ESC)">❚❚</button>
+          </div>
+          <div class="hud-meters-row">
+            <div class="cadence-meter-wrap" title="Platform Cadence Meter">
+              <span class="meter-lbl">CADENCE</span>
+              <div class="cadence-track">
+                <div class="cadence-safe-zone" id="hud-cadence-safe"></div>
+                <div class="cadence-needle" id="hud-cadence-needle"></div>
+              </div>
+            </div>
+            <div id="hud-node-charges" class="node-charges-row" title="Active Node Charges"></div>
+          </div>
